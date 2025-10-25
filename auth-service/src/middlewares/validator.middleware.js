@@ -54,4 +54,37 @@ const loginUserValidator = [
     responseWithValidationErrors(req, res, next);
   },
 ];
-module.exports = { expressRegisterValidationResult, loginUserValidator };
+const userAddressValidator = [
+  body("street")
+    .isString()
+    .withMessage("street value must be a string")
+    .notEmpty(),
+  body("city").isString().withMessage("city value must be a string").notEmpty(),
+  body("state")
+    .isString()
+    .withMessage("state value must be a string")
+    .notEmpty(),
+  body("pincode")
+    .isString()
+    .withMessage("pincode value must be a string")
+    .notEmpty(),
+  body("country")
+    .isString()
+    .withMessage("country value must be a string")
+    .notEmpty(),
+  body("phone")
+    .isString()
+    .withMessage("phone value must be a string")
+    .notEmpty(),
+  body("isDefault")
+    .optional()
+    .isBoolean()
+    .withMessage("isDefault value must be a boolean")
+    .notEmpty(),
+  responseWithValidationErrors,
+];
+module.exports = {
+  expressRegisterValidationResult,
+  loginUserValidator,
+  userAddressValidator,
+};

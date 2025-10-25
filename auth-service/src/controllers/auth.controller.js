@@ -106,3 +106,82 @@ exports.logoutUser = async (req, res) => {
 };
 
 exports.getCurrenctUser = async (req, res) => {};
+
+exports.getUserAddresses = async (req, res) => {
+  const user_id = req.user.id;
+  const user = await userModel.findOne({ _id: user_id });
+  if (!user)
+    return res.status(401).json({
+      messgae: "User not found",
+    });
+  return res.status(200).json({
+    message: "User addresses fetched successfully",
+    addresses: user.addresses,
+  });
+};
+
+exports.addUserAddress = async (req, res) => {
+  const {
+    street,
+    city,
+    state = null,
+    pincode,
+    country,
+    phone = null,
+    isDefault = false,
+  } = req.body;
+  if (!street || !city || !pincode) {
+    return res.status(400).json({ message: "Required address fields missing" });
+  }
+  const user_id = req.user.id;
+  const user = await userModel.findOne({ _id: user_id });
+  if (isDefault) {
+    user.addresses.forEach((addr) => (addr.isDefault = false));
+  }
+  if (!user)
+    return res.status(401).json({
+      messgae: "User not found",
+    });
+  user.addresses.push({
+    street,
+    city,
+    state,
+    pincode,
+    country,
+    phone,
+    isDefault,
+  });
+  await user.save();
+  return res.status(201).json({
+    message: "User address added successfully",
+    address: user.addresses[user.addresses.length - 1],
+  });
+};
+exports.deleteUserAddress = async (req, res) => {
+  const { addressId } = req.params;
+  const user_id = req.user.id;
+  const isAddressExist = await userModel.findOne({
+    _id: user_id,
+    "addresses._id": addressId,
+  });
+  if (!isAddressExist)
+    return res.status(404).json({
+      message: "address you want to delete not found",
+    });
+
+  const updatedUser = await userModel.findOneAndUpdate(
+    { _id: user_id },
+    {
+      $pull: {
+        addresses: {
+          _id: addressId,
+        },
+      },
+    },
+    { new: true }
+  );
+  return res.status(200).json({
+    message: "User address deleted successfully",
+    addresses: updatedUser.addresses,
+  });
+};
