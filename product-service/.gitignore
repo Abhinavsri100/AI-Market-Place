@@ -1,0 +1,13 @@
+# Node modules
+**/node_modules
+
+# Environment files
+**/.env
+**/.env.*
+
+# Build / dist folders
+**/dist
+**/build
+
+# MacOS or system files
+.DS_Store
